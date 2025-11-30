@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ metric_title }} Trends - Bureau Booths</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { --bg-color: #f3f0e9; --text-color: #5d6163; --sidebar-bg: #e9e4d4; --header-bg: #fff; }
+        body { background-color: var(--bg-color); color: var(--text-color); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .sidebar { background-color: var(--sidebar-bg); }
+        .page-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; background-color: var(--header-bg); border-bottom: 1px solid #ddd; }
+        .header-logo-container { display: flex; align-items: center; gap: 1rem; }
+        .header-logo { height: 40px; }
+        .header-title { font-size: 1.5rem; font-weight: 600; margin: 0; }
+        .unisa-logo-footer { position: fixed; bottom: 15px; right: 20px; height: 45px; opacity: 0.5; z-index: 1000; transition: opacity 0.2s; }
+        .unisa-logo-footer:hover { opacity: 1; }
+        .filter-form { background-color: #fff; padding: 1rem; border-radius: 8px; margin-bottom: 2rem; display: flex; align-items: center; gap: 1rem; }
+    </style>
+</head>
+<body>
+    <header class="page-header">
+        <div class="header-logo-container">
+            <h1 class="header-title">Devs</h1>
+        </div>
+        <div class="header-right">
+            <span class="user-identity">
+                {% if session.role == 'admin' %} Admin View {% else %} Client: <strong>{{ session.client_name }}</strong> {% endif %}
+            </span>
+            <a href="{{ url_for('logout') }}" class="logout-button">Logout</a>
+        </div>
+    </header>
+
+    <div class="main-container">
+        {% include 'sidebar.html' %}
+        <div class="content">
+            <a href="{{ url_for('booth', loc_name=loc_name, booth_name=booth_name) }}" class="back-button">&larr; Back to {{ booth_name }}</a>
+            <!-- NEW: Metrics Overview -->
+        <!-- Dynamic KPI Cards -->
+            <div class="kpi-grid">
+                <div class="kpi-card green">
+                    <h4>Current Reading</h4>
+                    <p>{{ "%.1f" | format(current_value) if current_value is not none else 'N/A' }} <small>{{ metric_unit }}</small></p>
+                </div>
+                <div class="kpi-card green">
+                    <h4>Average (Period)</h4>
+                    <p>{{ "%.1f" | format(average_value) if average_value is not none else 'N/A' }} <small>{{ metric_unit }}</small></p>
+                </div>
+                {% if threshold_data.optimal %}
+                <div class="kpi-card green">
+                    <h4>Optimal Range</h4>
+                    <p>{{ threshold_data.optimal }} <small>{{ metric_unit }}</small></p>
+                </div>
+                {% endif %}
+            </div>
+            <!-- Focused Thresholds Table -->
+            {% if threshold_data %}
+            <div class="panel">
+                <h3>{{ metric_name }} Thresholds Guide</h3>
+                <table>
+                    <thead><tr><th>Low (Advisory)</th><th>Optimal</th><th>High (Advisory)</th></tr></thead>
+                    <tbody>
+                        <tr>
+                            <td>{{ threshold_data.low }}</td>
+                            <td class="status-online">{{ threshold_data.optimal }}</td>
+                            <td>{{ threshold_data.high }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+
+            <div class="panel">
+            <form method="get" class="filter-form">
+                <label for="start_date">From:</label>
+                <input type="datetime-local" id="start_date" name="start_date" value="{{ start_date or '' }}">
+                <label for="end_date">To:</label>
+                <input type="datetime-local" id="end_date" name="end_date" value="{{ end_date or '' }}">
+                <button type="submit">Filter</button>
+            </form>
+                <h3>{{ metric_name }} Trend for {{ booth_name}} (Daily Average)</h3>
+    <!-- Dynamic Line Chart -->
+                <canvas id='analyticsChart'></canvas>
+            </div>
+        </div>
+    </div>
+
+    
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        {% if chart_data and chart_data['labels'] %}
+            // Store the context in a variable for clarity and safety
+            const canvasElement = document.getElementById('analyticsChart');
+            
+            // Check if element exists before proceeding
+            if (canvasElement) {
+                // *** 🎯 THIS LINE IS THE MANDATORY FIX 🎯 ***
+                const ctx = canvasElement.getContext('2d');
+                
+                new Chart(ctx, { // Pass the context (ctx) here
+                    type: 'line',
+                    data: {
+                        // The Python code ensures this is correct JSON now
+                        labels: {{ chart_data['labels']|tojson |safe}}, 
+                        datasets: [{
+                            label: '{{ metric_name }}',
+                            data: {{ chart_data['values']|tojson |safe}},
+                            borderColor: '#007bff',
+                            tension: 0.3
+                        }]
+                    },
+                    options: { 
+                        responsive: true,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { title: { display: true, text: '{{ metric_name }} ({{ metric_unit }})' } }
+                        }
+                    }
+                });
+            } else {
+                console.error("Chart canvas 'analyticsChart' not found.");
+            }
+        {% endif %}
+    });
+</script>
+</body>
+</html>

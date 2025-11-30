@@ -1,0 +1,355 @@
+/* General Styling */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f8f9fa;
+    color: #333;
+    margin: 0;
+}
+.main-container { display: flex; }
+.content { flex-grow: 1; padding: 2rem; }
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #eee;
+    padding-bottom: 1rem;
+    margin-bottom: 2rem;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 250px;
+    background-color: #e9ecef;
+    padding: 1rem;
+    height: relative;
+}
+.sidebar h3 { margin-top: 0; }
+.sidebar ul { list-style: none; padding: 0; }
+.sidebar li a {
+    display: block;
+    padding: 0.5rem 1rem;
+    text-decoration: none;
+    color: #007bff;
+    border-radius: 4px;
+}
+.sidebar li a:hover { background-color: #d4d9de; }
+
+/* KPI Cards */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem; /* Adds some space below the cards */
+}
+.kpi-card {
+    padding: 1.5rem;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+    transition: transform 0.2s;
+    display: inline-block;
+}
+.kpi-card:hover { transform: translateY(-5px); }
+.kpi-card h4 { margin: 0 0 0.5rem 0; font-size: 1.1rem; }
+.kpi-card p { margin: 0; font-size: 2rem; font-weight: bold; }
+.green { background-color: #28a745; }
+.red { background-color: #dc3545; }
+.blue { background-color: #007bff; }
+
+/* Buttons & Links */
+.back-button, .logout-button {
+    text-decoration: none;
+    background-color: #6c757d;
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 5px;
+}
+.booth-selection { display: flex; gap: 1rem; }
+.booth-button {
+    text-decoration: none;
+    background-color: #007bff;
+    color: white;
+    padding: 1rem 2rem;
+    border-radius: 5px;
+}
+.booth-button:hover { background-color: #0056b3; }
+
+/* Login Page */
+.login-body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #f0f2f5;
+}
+.login-container {
+    background: white;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    text-align: center;
+}
+.login-container input {
+    display: block;
+    width: 100%;
+    padding: 0.75rem;
+    margin-bottom: 1rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+.login-container button {
+    width: 100%;
+    padding: 0.75rem;
+    border: none;
+    background-color: #007bff;
+    color: white;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.error { color: #dc3545; }
+
+/* Add these styles to your static/style.css file */
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem; /* Adds space between items */
+}
+
+.user-identity {
+    font-size: 0.9rem;
+    color: #555;
+    background-color: #e9ecef;
+    padding: 0.4rem 0.8rem;
+    border-radius: 5px;
+}
+
+.logout-button {
+    text-decoration: none;
+    color: #dc3545; /* Red color for logout */
+    font-weight: bold;
+}
+.logout-button:hover {
+  border: 1px solid;
+  box-shadow: inset 0 0 20px rgba(255, 255, 255, .5), 0 0 20px rgba(255, 255, 255, .2);
+  outline-color: rgba(255, 255, 255, 0);
+  outline-offset: 15px;
+  text-shadow: 1px 1px 2px #427388; 
+}
+/* --- Back Button Style --- */
+.back-button {
+    display: block; /* Allows setting margin and padding */
+    text-decoration: none;
+    background-color: #5d6163; /* Use the dark grey from your theme */
+    color: #fff;
+    padding: 0.5rem 1rem;
+    border-radius: 5px;
+    font-weight: 600;
+    margin-bottom: 1.5rem; /* Add space below the button */
+    transition: background-color 0.2s;
+    width: 198px;
+    text-align: center;
+}
+
+.back-button:hover {
+    background-color: #333; /* Darken on hover */
+}
+/* Add these new styles for the location page */
+.filter-bar {
+    background-color: #fff;
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+.filter-bar form {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+.chart-container-large {
+    background-color: #fff;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    height: 450px; /* Give the chart a generous height */
+    margin-bottom: 2rem;
+}
+.no-data-message {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #888;
+    text-align: center;
+    font-size: 1.1rem;
+}
+.booth-selection {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+.booth-button {
+    background-color: #0074da;
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: background-color 0.2s;
+}
+.booth-button:hover {
+border: 1px solid;
+  box-shadow: inset 0 0 20px rgba(255, 255, 255, .5), 0 0 20px rgba(255, 255, 255, .2);
+  outline-color: rgba(255, 255, 255, 0);
+  outline-offset: 15px;
+  text-shadow: 1px 1px 2px #427388; 
+}
+
+/* Add these styles to the end of your static/style.css file */
+
+/* --- Booth Performance Heatmap Table Styling --- */
+
+.utilization-table {
+    width: 100%;
+    border: 1px solid #ddd;
+    border-collapse: collapse; /* Removes gaps between table cells */
+    margin-top: 1rem;
+    font-size: 0.95rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05); /* Adds a subtle shadow to lift the table */
+    border-radius: 8px;
+    overflow: hidden; /* Ensures the border-radius is applied to the table corners */
+}
+
+.utilization-table th, 
+.utilization-table td {
+    padding: 0.8rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid #e9ecef; /* Light lines between rows */
+}
+
+.utilization-table thead th {
+    background-color: #f8f9fa; /* Light grey header for contrast */
+    font-weight: 600;
+    color: #495057;
+}
+
+/* Center-align the numeric utilization columns */
+.utilization-table td:nth-child(4),
+.utilization-table td:nth-child(5) {
+    text-align: center;
+    font-weight: 500;
+    color: #343a40;
+}
+
+/* Zebra-striping for better readability on long lists */
+.utilization-table tbody tr:nth-of-type(even) {
+    background-color: #fdfdfd;
+}
+
+/* --- Heatmap Colors --- */
+.heat-low {
+    background-color: rgba(220, 53, 69, 0.2);  /* Light Red */
+    color: #721c24 !important; /* Darker text for readability */
+}
+.heat-medium {
+    background-color: rgba(255, 193, 7, 0.2);   /* Light Yellow */
+    color: #856404 !important;
+}
+.heat-high {
+    background-color: rgba(40, 167, 69, 0.2);  /* Light Green */
+    color: #155724 !important;
+}
+/* Add these styles to the end of your style.css file */
+
+/* --- New Top Dashboard Grid Layout --- */
+
+.top-dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr; /* Left column is smaller, right is larger */
+    gap: 2rem;
+    align-items: start; /* Aligns items to the top of their grid cell */
+    margin-bottom: 2rem;
+}
+
+.left-column {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem; /* Space between the Alerts and Status panels */
+}
+
+/* --- Compact Table Styling --- */
+
+/* Reduce font size for all tables within panels for a denser look */
+.panel table {
+    font-size: 0.85rem;
+}
+
+/* Reduce padding in all table cells */
+.panel table th,
+.panel table td {
+    padding: 0.6rem 0.8rem;
+}
+
+/* Specific adjustments for the utilization table headers */
+.utilization-table th:nth-child(4),
+.utilization-table th:nth-child(5) {
+    text-align: center;
+}
+.panel {border: 1px solid #ddd;
+    border-radius: 8px; 
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    gap: 1rem;
+    align-items: center;
+}
+
+/* Add these styles to the end of your style.css file */
+
+/* --- Portfolio-Wide KPI Panel Styling --- */
+
+.portfolio-kpi-panel {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); /* Creates a three-column layout */
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.kpi-card-static {
+    background-color: #fff;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    text-align: center;
+}
+
+.kpi-card-static h4 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #6c757d;
+}
+
+.kpi-card-static p {
+    margin: 0;
+    font-size: 2.5rem;
+    font-weight: 300;
+    color: #343a40;
+}
+/* Add this to style.css */
+.comfort-chart-container {
+    height: 300px;
+    margin-bottom: 2.5rem;
+}
+/* In static/style.css */
+a.kpi-link {
+    text-decoration: none;
+    color: inherit;
+}

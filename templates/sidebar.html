@@ -1,0 +1,8 @@
+<aside class="sidebar">
+    <h3>Locations</h3>
+    <ul>
+        {% for loc in locations %}
+            <li><a href="{{ url_for('location', loc_name=loc) }}">{{ loc }}</a></li>
+        {% endfor %}
+    </ul>
+</aside>

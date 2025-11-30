@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+    <meta charset="UTF-8">
+    <title>{{ location_name }} - Booths</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- FIX: This line loads the Chart.js library. It MUST be here. -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header class="page-header">
+        <div class="header-logo-container">
+            <h1 class="header-title">Devs</h1>
+        </div>
+        <div class="header-right">
+            <span class="user-identity">
+                {% if session.role == 'admin' %} Admin View
+                {% else %} Client: <strong>{{ session.client_name }}</strong>
+                {% endif %}
+            </span>
+            <a href="{{ url_for('logout') }}" class="logout-button">Logout</a>
+        </div>
+                <style>
+        /* --- New Color Scheme & Global Styles --- */
+        :root {
+            --bg-color: #f3f0e9; /* Light beige from Bureau logo */
+            --text-color: #5d6163; /* Dark grey from Bureau logo */
+            --sidebar-bg: #e9e4d4; /* A slightly darker beige */
+            --header-bg: #fff;
+            --card-bg: #fff;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .sidebar { background-color: var(--sidebar-bg); }
+        .chart-container { background-color: var(--card-bg); }
+        .summary-card.all-clear { background-color: #d1e7dd; color: #0a3622; }
+        .summary-card.alerts-active { background-color: #f8d7da; color: #58151c; }
+
+        /* --- New Header and Footer Logo Styles --- */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background-color: var(--header-bg);
+            border-bottom: 1px solid #ddd;
+        }
+        .header-logo-container { display: flex; align-items: center; gap: 1rem; }
+        .header-logo { height: 40px; }
+        .header-title { font-size: 1.5rem; font-weight: 600; margin: 0; }
+        
+        .unisa-logo-footer {
+            position: fixed;
+            bottom: 15px;
+            right: 20px;
+            height: 45px;
+            opacity: 0.5;
+            z-index: 1000; /* Ensure it's on top of other content */
+            transition: opacity 0.2s;
+        }
+        .unisa-logo-footer:hover { opacity: 1; }
+
+        /* Existing styles (no major changes needed) */
+        .dashboard-grid { display: grid; grid-template-columns: 1fr; gap: 2rem; }
+        .location-summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; }
+        .summary-card { padding: 1.5rem; border-radius: 8px; text-align: center; box-shadow: 0 4px 8px rgba(0,0,0,0.05); }
+        .summary-card h3 { margin-top: 0; }
+        .summary-card p { font-size: 2rem; font-weight: bold; margin: 0.5rem 0 0 0; }
+        .kpi-charts { display: flex; flex-wrap: wrap; gap: 2rem; margin-top: 1rem; }
+        .doughnut-container { position: relative; height: 300px; width: 300px; margin: auto; }
+     </style>  
+</header>
+<div class="main-container">
+    {% include 'sidebar.html' %}
+        <div class="content">
+           <a href="{{ url_for('dashboard') }}" class="back-button">&larr; Back to Dashboard</a>
+             
+
+            <!-- Booth Navigation Links -->
+            <h2>Go to Booth Details</h2>
+            <div class="booth-selection">
+                {% for booth in booths %}
+                    <a href="{{ url_for('booth', loc_name=loc_name, booth_name=booth) }}" class="booth-button">{{ booth }}</a>
+                {% endfor %}
+            </div>
+
+            <h2>Booth Utilization at {{ loc_name }}</h2>
+
+            <!-- Main Chart Container -->
+            <div class="chart-container-large">
+                <!-- Date Filter Form -->
+            <div class="filter-bar">
+                <form method="get" action="{{ url_for('location', loc_name=loc_name) }}">
+                    <label for="start_date">From:</label>
+                    <input type="date" id="start_date" name="start_date" value="{{ start_date or '' }}">
+                    <label for="end_date">To:</label>
+                    <input type="date" id="end_date" name="end_date" value="{{ end_date or '' }}">
+                    <button type="submit" class="button-primary">Filter</button>
+                </form>
+            </div>
+
+                {% if has_chart_data %}
+                    <canvas id="utilizationChart"></canvas>
+                {% else %}
+                    <div class="no-data-message">
+                        <p>No utilization data found for the selected date range.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+     <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            {% if has_chart_data %}
+                const ctx = document.getElementById('utilizationChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: {{ chart_labels|tojson|safe }},
+                        datasets: [{
+                            label: 'Utilization %',
+                            data: {{ chart_values|tojson|safe }},
+                            backgroundColor: '#007bff'
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y', // This makes it a horizontal bar chart
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return ' Utilization: ' + context.raw.toFixed(1) + '%';
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: { 
+                                beginAtZero: true, 
+                                max: 100, 
+                                title: { display: true, text: 'Utilization (%)' } 
+                            },
+                            y: { 
+                                title: { display: true, text: 'Booth' } 
+                            }
+                        }
+                    }
+                });
+            {% endif %}
+        });
+    </script>
+</body>
+</html>

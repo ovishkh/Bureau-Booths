@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - Bureau Booths</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Add some basic styling for the new panels */
+       .location-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+  }
+
+  .location-card-form {
+    margin: 0; /* remove default form spacing */
+  }
+
+  /* Button reset + card look */
+  .location-card {
+    display: block;
+    text-decoration: none;
+    border-radius: 12px;
+    padding: 0.9rem 1rem 1.1rem;
+    border: 1px solid;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease, background-color 120ms ease;
+  }
+
+  .location-card h3 {
+    margin: 0 0 .25rem;
+    font-size: 1.05rem;
+  }
+  .location-card p {
+    margin: 0;
+    opacity: .9;
+  }
+
+  .location-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+  }
+
+  .location-card:focus-visible {
+    outline: 3px solid #3b82f6;   /* accessible focus ring */
+    outline-offset: 2px;
+  }
+.has-alerts {
+    border-color: #ef4444; /* red border for alerting locations */
+  }
+
+  .alert-badge {
+    display: inline-block;
+    min-width: 1.6em;
+    padding: .1em .5em;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    font-weight: 600;
+    margin-right: .35rem;
+  }
+        .alerts-panel, .status-panel { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin-bottom: 2rem; }
+        .alerts-panel { background-color: #fff1f1; }
+        .alerts-panel h3 { color: #d9534f; }
+        .status-panel .status-offline { color: #d9534f; font-weight: bold; }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+        .alert-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        .alert-card {
+            background-color: #dc3545;
+            color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .alert-card i { font-size: 1.5rem; }
+        .kpi-charts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+
+        :root {
+            --bg-color: #f3f0e9;
+            --text-color: #5d6163;
+            --sidebar-bg: #e9e4d4;
+            --header-bg: #fff;
+            --card-bg: #fff;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .sidebar { background-color: var(--sidebar-bg); }
+        .chart-container { flex: 1 1 280px; min-width: 280px; background-color: var(--card-bg);padding: 1.5rem; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.05); display: flex; flex-direction: column;}
+        .chart-container h3 {
+    text-align: center;     /* Centers the chart titles */
+    margin-bottom: 1.5rem;  /* Adds space between the title and the chart */
+    flex-shrink: 0;         /* Prevents the title from shrinking */
+}
+
+.chart-container canvas {
+    position: relative;     /* Required for Chart.js responsiveness */
+    flex-grow: 1;           /* Allows the canvas to fill the remaining vertical space */
+    min-height: 0;          /* A key fix for ensuring flex items can shrink properly */
+}
+        .summary-card.all-clear { background-color: #d1e7dd; color: #0a3622; }
+        .summary-card.alerts-active { background-color: #f8d7da; color: #58151c; }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background-color: var(--header-bg);
+            border-bottom: 1px solid #ddd;
+            height: relative;
+        }
+        .header-logo-container { display: flex; align-items: center; gap: 1rem; }
+        .header-logo { height: 40px; }
+        .header-title { font-size: 1.5rem; font-weight: 600; margin: 0; }
+        
+        .unisa-logo-footer {
+            position: fixed;
+            bottom: 15px;
+            right: 20px;
+            height: 45px;
+            opacity: 0.5;
+            z-index: 1000;
+            transition: opacity 0.2s;
+        }
+        .unisa-logo-footer:hover { opacity: 1; }
+
+        .dashboard-grid { display: grid; grid-template-columns: 1fr; gap: 2rem; }
+        .location-summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; }
+        .summary-card { padding: 1.5rem; border-radius: 8px; text-align: center; box-shadow: 0 4px 8px rgba(0,0,0,0.05); }
+        .kpi-charts { display: flex; flex-wrap: wrap; gap: 2rem; margin-top: 1rem; }
+        .doughnut-container {display: flex; align-items: center; justify-content: center;}
+    </style>
+</head>
+<body>
+    <header class="page-header">
+        <div class="header-logo-container">
+            <h1 class="header-title">dev try</h1>
+        </div>
+        <div class="header-right">
+            <span class="user-identity">
+                {% if session.role == 'admin' %} Admin View
+                {% else %} Client: <strong>{{ session.client_name }}</strong>
+                {% endif %}
+            </span>
+            <a href="{{ url_for('logout') }}" class="logout-button">Logout</a>
+        </div>
+    </header>
+
+    <div class="main-container">
+        {% include 'sidebar.html' %}
+
+        <div class="content">
+            <h1>Welcome To Bureau Booths Main Dashboard</h1>
+            {% if portfolio_kpis %}
+            <div class="portfolio-kpi-panel">
+    <div class="kpi-card-static">
+        <h4>Total Booths</h4>
+        <p>{{ portfolio_kpis.total_booths }}</p>
+        <!-- Tooltip for Total Booths Breakdown -->
+        <div class="kpi-tooltip">
+            <ul>
+                {% for location, count in portfolio_kpis.booth_breakdown.items() %}
+                    <li><span>{{ location }}:</span> <strong>{{ count }}</strong></li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="kpi-card-static">
+        <h4>Currently Occupied</h4>
+        <p>{{ portfolio_kpis.currently_occupied }}</p>
+            <div class="kpi-tooltip">
+            {% if portfolio_kpis.occupied_breakdown %}
+                <ul>
+                    {% for location, count in portfolio_kpis.occupied_breakdown.items() %}
+                        <li><span>{{ location }}:</span> <strong>{{ count }}</strong></li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <span>No booths are currently occupied.</span>
+            {% endif %}
+        </div>
+    </div>
+    <div class="kpi-card-static">
+        <h4>Average Time Utilization</h4>
+        <p>{{ portfolio_kpis.average_utilization | round(1) }}%</p>
+    </div>
+    <div class="kpi-card-static">
+        <h4>Average Comfort Index</h4>
+        <p>{{ avg_comfort_score | round(1) }}%</p>
+    </div>
+</div>
+ {% endif %}
+
+            <div class="top-dashboard-grid">
+                <div class="Left Column">
+                <!-- Active Alerts Panel -->
+                <div class="panel alerts-panel">
+                    <h3>Active Alerts</h3>
+                    {% if active_alerts %}
+                        <ul>
+                        {% for alert in active_alerts %}
+                            <li>{{ alert }}</li>
+                        {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p>All systems normal. No active alerts.</p>
+                    {% endif %}
+                </div>
+                <!-- System Status Panel -->
+                <div class="panel status-panel">
+                    <h3>System Status</h3>
+                    <table>
+                        <thead>
+                            <tr><th>Location</th><th>Booth</th><th>Occupancy status</th><th>count</th><th>comfort score</th></tr>
+                        </thead>
+                        <tbody>
+                        {% for item in system_status %}
+                            <tr>
+                                <td>{{ item.location }}</td>
+                                <td>{{ item.booth }}</td>
+                                <td class="status-{{ item.status|lower }}">{{ item.occupancy_status }}</td>
+                                <td>{{ item.count }}</td>
+                                <td>{{ item.comfort_score }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                </div>
+                <div class="right column">
+                    <div class="panel">
+                        {% if comfort_chart_data and comfort_chart_data.values %}
+                        <div class="comfort-chart-container">
+                            <h3>Portfolio Comfort Index (Last 72 Hours)</h3>
+                            <canvas id="comfortIndexChart"></canvas>
+                        </div>
+                        {% endif %}
+{% if session.role == 'admin' and booth_performance_data %}
+<div class="panel">
+    <h3>Booth Performance Overview</h3>
+    <table class="utilization-table">
+        <thead>
+            <tr>
+                <th>Location</th>
+                <th>Booth Name</th>
+                <th>Booth ID</th>
+                <th>Time Utilization</th>
+                <th>Capacity Utilization</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for booth in booth_performance_data %}
+            <tr>
+                <td>{{ booth.location }}</td>
+                <td>{{ booth.booth }}</td>
+                <td>{{ booth.booth_id }}</td>
+                
+                {# Determine the heat class for Time Utilization #}
+                {% set temporal_heat = 'heat-low' if booth.temporal_util < 30 else 'heat-medium' if booth.temporal_util < 70 else 'heat-high' %}
+                <td class="{{ temporal_heat }}">{{ booth.temporal_util | round(1) }}%</td>
+                
+                {# Determine the heat class for Capacity Utilization #}
+                {% set capacity_heat = 'heat-low' if booth.capacity_util < 30 else 'heat-medium' if booth.capacity_util < 70 else 'heat-high' %}
+                <td class="{{ capacity_heat }}">{{ booth.capacity_util | round(1) }}%</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+</div>
+            </div>
+            
+            {# This entire section for the KPI spotlight will only be rendered for clients #}
+            {% if session.role == 'client' and spotlight_name and kpi_data.get('temp_labels') %}
+                <h2>KPI Spotlight: {{ spotlight_name }}</h2>
+                <div class="kpi-charts">
+                    <div class="chart-container">
+                        <h3>Recent Temperature</h3>
+                        <canvas id="tempTrendChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>Recent Humidity</h3>
+                        <canvas id="humidityTrendChart"></canvas>
+                    </div>
+                    <div class="chart-container doughnut-container">
+                        <h3>Recent Occupancy</h3>
+                        <canvas id="occupancyChart"></canvas>
+                    </div>
+                </div>
+                {% endif %}
+        </div> <!-- End of .content -->
+    </div> <!-- End of .main-container -->
+
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Client KPI Spotlight Charts
+            {% if session.role == 'client' and kpi_data and kpi_data.temp_labels %}
+                new Chart(document.getElementById('tempTrendChart'), { type: 'line', data: { labels: {{ kpi_data.temp_labels|tojson }}, datasets: [{ data: {{ kpi_data.temp_values|tojson }}, borderColor: '#007bff' }] }, options: { plugins: { legend: { display: false } } } });
+                new Chart(document.getElementById('humidityTrendChart'), { type: 'line', data: { labels: {{ kpi_data.temp_labels|tojson }}, datasets: [{ data: {{ kpi_data.humidity_values|tojson }}, borderColor: '#28a745' }] }, options: { plugins: { legend: { display: false } } } });
+                new Chart(document.getElementById('occupancyChart'), { type: 'doughnut', data: { labels: ['Occupied', 'Vacant'], datasets: [{ data: [{{ kpi_data.occupancy_counts.get('Occupied', 0) }}, {{ kpi_data.occupancy_counts.get('Vacant', 0) }}], backgroundColor: ['#007bff', '#e9ecef'] }] } });
+            {% endif %}
+
+            // --- Admin-Only Comfort Index Chart ---
+        // This block will only run if the user is an admin AND the data exists.
+        {% if session.role == 'admin' and comfort_chart_data and comfort_chart_data.labels %}
+            try {
+                new Chart(document.getElementById('comfortIndexChart'), {
+                    type: 'line',
+                    data: {
+                        labels: {{ comfort_chart_data['labels'] | tojson }},
+                        datasets: [{
+                                    label: 'Comfort Index',
+                                    data:  {{ comfort_chart_data['values'] | tojson }},
+                                    borderColor: '#6f42c1',
+                                    backgroundColor: 'rgba(111, 66, 193, 0.1)',
+                                    fill: true, tension: 0.4
+                                    }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: true, max: 100, title: { display: true, text: 'Comfort Score (0-100)' } } }
+                    }
+                });
+            } catch (e) {
+                console.error("Error drawing admin comfort chart:", e);
+            }
+        {% endif %}
+
+        });
+    </script>
+    <script>setTimeout(function(){ location.reload(); }, 60000);</script>
+</body>
+</html>
+

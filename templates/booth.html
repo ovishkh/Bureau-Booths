@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard for {{ booth_name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Add this to make the entire card a clickable link */
+        .kpi-card-link {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        {% include 'sidebar.html' %}
+        <div class="content">
+           <a href="{{ url_for('location', loc_name=loc_name) }}" class="back-button">&larr; Back to {{ loc_name }}</a> 
+            <header class="page-header">
+
+    <div class="header-logo-container">
+            <h1 class="header-title">Devs</h1>
+        </div>
+        <div class="header-right">
+            <span class="user-identity">
+                {% if session.role == 'admin' %} Admin View
+                {% else %} Client: <strong>{{ session.client_name }}</strong>
+                {% endif %}
+            </span>
+            <a href="{{ url_for('logout') }}" class="logout-button">Logout</a>
+        </div>
+<style>
+        /* --- New Color Scheme & Global Styles --- */
+        :root {
+            --bg-color: #f3f0e9; /* Light beige from Bureau logo */
+            --text-color: #5d6163; /* Dark grey from Bureau logo */
+            --sidebar-bg: #e9e4d4; /* A slightly darker beige */
+            --header-bg: #fff;
+            --card-bg: #fff;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .sidebar { background-color: var(--sidebar-bg); }
+        .chart-container { background-color: var(--card-bg); }
+        .summary-card.all-clear { background-color: #d1e7dd; color: #0a3622; }
+        .summary-card.alerts-active { background-color: #f8d7da; color: #58151c; }
+
+        /* --- New Header and Footer Logo Styles --- */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background-color: var(--header-bg);
+            border-bottom: 1px solid #ddd;
+        }
+        .header-logo-container { display: flex; align-items: center; gap: 1rem; }
+        .header-logo { height: 40px; }
+        .header-title { font-size: 1.5rem; font-weight: 600; margin: 0; }
+        
+        .unisa-logo-footer {
+            position: fixed;
+            bottom: 15px;
+            right: 20px;
+            height: 45px;
+            opacity: 0.5;
+            z-index: 1000; /* Ensure it's on top of other content */
+            transition: opacity 0.2s;
+        }
+        .unisa-logo-footer:hover { opacity: 1; }
+
+        /* Existing styles (no major changes needed) */
+        .dashboard-grid { display: grid; grid-template-columns: 1fr; gap: 2rem; }
+        .location-summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; }
+        .summary-card { padding: 1.5rem; border-radius: 8px; text-align: center; box-shadow: 0 4px 8px rgba(0,0,0,0.05); }
+        .summary-card h3 { margin-top: 0; }
+        .summary-card p { font-size: 2rem; font-weight: bold; margin: 0.5rem 0 0 0; }
+        .kpi-charts { display: flex; flex-wrap: wrap; gap: 2rem; margin-top: 1rem; }
+        .doughnut-container { position: relative; height: 300px; width: 300px; margin: auto; }
+    </style>
+</header>
+
+<div class="kpi-grid">
+
+    <!-- Temperature Card -->
+    <a href="{{ url_for('analytics', loc_name=loc_name, booth_name=booth_name, metric='temp_c') }}" class="kpi-card-link">
+         <div class="kpi-card {{ 'red' if reading.get('temp_c', 0) > thresholds.temp_c.high else 'green' }}">
+            <h4>Temperature</h4>
+            <p>
+                {% if reading.get('temp_c') is not none %}{{ reading.get('temp_c') | round(1) }} <small>°C</small>{% else %}N/A{% endif %}
+            </p>
+            <small class="historical-context">
+                {% if 'temp_change' in historical_context %}({{ '%+.1f'|format(historical_context.temp_change) }}°C vs. yesterday){% else %}&nbsp;{% endif %}
+            </small>
+        </div>
+    </a>
+
+    <!-- Humidity Card -->
+    <a href="{{ url_for('analytics', loc_name=loc_name, booth_name=booth_name, metric='humidity_pct') }}" class="kpi-card-link">
+        <div class="kpi-card {{ 'red' if reading.get('humidity_pct', 0) > thresholds.humidity_pct.high else 'green' }}">
+            <h4>Humidity</h4>
+            <p>
+                {% if reading.get('humidity_pct') is not none %}{{ reading.get('humidity_pct') | round(1) }} <small>%</small>{% else %}N/A{% endif %}
+            </p>
+            <small class="historical-context">
+                {% if 'hum_change' in historical_context %}({{ '%+.1f'|format(historical_context.hum_change) }}% vs. yesterday){% else %}&nbsp;{% endif %}
+            </small>
+        </div>
+    </a>
+
+    <!-- Other KPI cards with the same consistent structure -->
+    {% for metric in ['co2_ppm', 'light_lux', 'sound_dBA', 'occupancy_count'] %}
+        {% set titles = {'co2_ppm': 'CO₂ Level', 'light_lux': 'Light Intensity', 'sound_dBA': 'Sound Level', 'occupancy_count': 'Occupancy Count'} %}
+        {% set units = {'co2_ppm': 'ppm', 'light_lux': 'lux', 'sound_dBA': 'dBA', 'occupancy_count': 'People'} %}
+        <a href="{{ url_for('analytics', loc_name=loc_name, booth_name=booth_name, metric=metric) }}" class="kpi-card-link">
+            <div class="kpi-card green">
+                <h4>{{ titles[metric] }}</h4>
+                <p>
+                    {% if reading.get(metric) is not none %}{{ reading.get(metric) | round(1) }} <small>{{ units[metric] }}</small>{% else %}N/A{% endif %}
+                </p>
+                <small class="historical-context">&nbsp;</small> {# Always include a placeholder #}
+            </div>
+        </a>
+    {% endfor %}
+
+</div>
+{% if comfort_chart_data and comfort_chart_data.values %}
+<div class="panel comfort-chart-container">
+    <h3>Comfort Index (Last 72 Hours)</h3>
+    <canvas id="boothComfortChart"></canvas>
+</div>
+{% endif %}
+
+ 
+<!-- In templates/booth.html, at the bottom of the file -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  {% if comfort_chart_data and comfort_chart_data['labels'] %}
+  try {
+    const ctx = document.getElementById("boothComfortChart").getContext('2d');
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: {{ comfort_chart_data['labels'] | tojson | safe  }},
+        datasets: [{
+          label: 'Comfort Index',
+          data: {{ comfort_chart_data['values'] | tojson | safe }},
+          borderColor: '#6f42c1',
+          backgroundColor: 'rgba(111, 66, 193, 0.1)',
+          fill: true,
+          tension: 0.4
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: {
+            beginAtZero: true,
+            max: 100,
+            title: { display: true, text: 'Comfort Score (0-100)' }
+          }
+        }
+      }
+    });
+  } catch (e) {
+    console.error("Error drawing the booth comfort chart:", e);
+  }
+  {% endif %}
+});
+</script>
+
+
+
+</body>
+</html>

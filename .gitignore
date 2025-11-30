@@ -1,0 +1,14 @@
+# Sensitive files - DO NOT COMMIT
+newcred.json
+*.json
+
+# Python
+__pycache__/
+*.py[cod]
+.Python
+venv/
+.env
+
+# IDE
+.vscode/
+.DS_Store
